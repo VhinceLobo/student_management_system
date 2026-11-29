@@ -62,6 +62,11 @@ int main()
     menu();
 }
 
+double roundToTenths(double number)
+{
+    return round(number * 10.f) / 10.f;
+}
+
 Student* searchStudent(int id)
 {
     for (int i = 0; i < students.size(); i++)
@@ -82,11 +87,6 @@ int searchStudentIndex(int id)
     return -1;
 }
 
-double roundToTenths(double number)
-{
-    return round(number * 10.f) / 10.f;
-}
-
 void addStudent(string firstName, string lastName, string middleInitial, int age, char sex)
 {
     students.push_back({studentTally, firstName, lastName, middleInitial, age, sex});
@@ -95,7 +95,23 @@ void addStudent(string firstName, string lastName, string middleInitial, int age
 
 void deleteStudent(int id)
 {
-    students.erase(students.begin() + searchStudentIndex(id));
+    if (searchStudentIndex(id) == -1)
+    {
+        cout << "STUDENT DOES NOT EXIST";
+        cout << endl;
+        cout << "---------------------------------------";
+        cout << endl;
+        menu();
+    }
+    else students.erase(students.begin() + searchStudentIndex(id));
+}
+
+void displayAllStudents()
+{
+    for (int i = 0; i < students.size(); i++)
+    {
+        displayStudent(i, true);
+    }
 }
 
 void displayStudent(int id, bool index, bool individual)
@@ -151,14 +167,6 @@ void displayStudent(int id, bool index, bool individual)
     }
 
     cout << endl;
-}
-
-void displayAllStudents()
-{
-    for (int i = 0; i < students.size(); i++)
-    {
-        displayStudent(i, true);
-    }
 }
 
 void preLoadStudents()
@@ -250,159 +258,170 @@ void menu()
     case 2:
         cout << "ENTER STUDENT ID: ";
         cin >> id;
-        cout << "---------------------------------------";
-        cout << endl;
-        displayStudent(id, true);
-        cout << "---------------------------------------";
-        cout << endl;
-
-        do
+        if (searchStudentIndex(id) == -1)
         {
-            cout << "1 : EDIT GRADES | 2 : EDIT NAME | 3 : EDIT AGE | 4 : EDIT SEX | 5: GO BACK TO MENU";
-            cout << endl;
-            cout << "CHOOSE ACTION: ";
-            cin >> action;
-            cout << "---------------------------------------";
-            cout << endl;
-
-            switch (action)
-            {
-            case 1:
-                cout << "1 : PRELIM | 2: MIDTERM | 3 : FINALS";
-                cout << endl;
-                cout << "CHOOSE ACTION: ";
-                cin >> action;
-                cout << "ENTER GRADE: ";
-                cin >> grade;
-
-                switch (action)
-                {
-                case 1:
-                    searchStudent(id)->grades.setPrelim(grade);
-                    break;
-                case 2:
-                    searchStudent(id)->grades.setMidterm(grade);
-                    break;
-                case 3:
-                    searchStudent(id)->grades.setFinals(grade);
-                    break;
-                
-                default:
-                    break;
-                }
-
-                cout << "---------------------------------------";
-                cout << endl;
-                displayStudent(id, false, true);
-                cout << "SUCCESSFULLY EDITED THE STUDENT'S GRADE";
-                cout << endl;
-                cout << "---------------------------------------";
-                cout << endl;
-                editingInfo = true;
-                break;
-            case 2:
-                cout << "1 : FIRST NAME | 2: LAST NAME | 3 : MIDDLE INITIAL";
-                cout << endl;
-                cout << "CHOOSE ACTION: ";
-                cin >> action;
-
-                switch (action)
-                {
-                case 1:
-                    cout << "ENTER STUDENT FIRST NAME: ";
-                    cin.ignore();
-                    getline(cin, firstName);
-                    searchStudent(id)->firstName = firstName;
-                    cout << "---------------------------------------";
-                    cout << endl;
-                    displayStudent(id, false, true);
-                    cout << "SUCCESSFULLY EDITED THE STUDENT'S FIRST NAME";
-                    cout << endl;
-                    break;
-                case 2:
-                    cout << "ENTER STUDENT LAST NAME: ";
-                    cin.ignore();
-                    getline(cin, lastName);
-                    searchStudent(id)->lastName = lastName;
-                    cout << "---------------------------------------";
-                    cout << endl;
-                    displayStudent(id, false, true);
-                    cout << "SUCCESSFULLY EDITED THE STUDENT'S LAST NAME";
-                    cout << endl;
-                    break;
-                case 3:
-                    do
-                    {
-                        cout << "ENTER STUDENT MIDDLE INITIAL (ENTER _ FOR N/A): ";
-                        cin >> middleInitial;
-                    } while (middleInitial != "_" && middleInitial.length() > 1);
-
-                    searchStudent(id)->middleInitial = middleInitial;
-                    cout << "---------------------------------------";
-                    cout << endl;
-                    displayStudent(id, false, true);
-                    cout << "SUCCESSFULLY EDITED THE STUDENT'S MIDDLE INITIAL";
-                    cout << endl;
-                    break;
-                
-                default:
-                    break;
-                }
-
-                cout << "---------------------------------------";
-                cout << endl;
-                editingInfo = true;
-                break;
-            case 3:
-                do
-                {
-                    cout << "ENTER STUDENT AGE: ";
-                    cin >> age;
-                    searchStudent(id)->age = age;
-                    cout << "---------------------------------------";
-                    cout << endl;
-                }
-                while (age <= 0);
-
-                displayStudent(id, false, true);
-                cout << "SUCCESSFULLY EDITED THE STUDENT'S AGE";
-                cout << endl;
-                cout << "---------------------------------------";
-                cout << endl;
-                editingInfo = true;
-                break;
-            case 4:
-                do
-                {
-                    cout << "ENTER STUDENT SEX (M/F): ";
-                    cin >> sex;
-                    searchStudent(id)->sex = sex;
-                    cout << "---------------------------------------";
-                    cout << endl;
-                }
-                while (sex != 'M' && sex != 'F');
-
-                displayStudent(id, false, true); 
-                cout << "SUCCESSFULLY EDITED THE STUDENT'S SEX";
-                cout << endl;
-                cout << "---------------------------------------";
-                cout << endl;
-                editingInfo = true;
-                break;
-            case 5:
-                editingInfo = false;
-                menu();
-                break;
-            
-            default:
-            cout << "PLEASE ENTER A VALID INPUT";
+            cout << "STUDENT DOES NOT EXIST";
             cout << endl;
             cout << "---------------------------------------";
             cout << endl;
             menu();
-                break;
-            }
-        } while (editingInfo);
+        }
+        else
+        {
+            cout << "---------------------------------------";
+            cout << endl;
+            displayStudent(id, true);
+            cout << "---------------------------------------";
+            cout << endl;
+
+            do
+            {
+                cout << "1 : EDIT GRADES | 2 : EDIT NAME | 3 : EDIT AGE | 4 : EDIT SEX | 5: GO BACK TO MENU";
+                cout << endl;
+                cout << "CHOOSE ACTION: ";
+                cin >> action;
+                cout << "---------------------------------------";
+                cout << endl;
+
+                switch (action)
+                {
+                case 1:
+                    cout << "1 : PRELIM | 2: MIDTERM | 3 : FINALS";
+                    cout << endl;
+                    cout << "CHOOSE ACTION: ";
+                    cin >> action;
+                    cout << "ENTER GRADE: ";
+                    cin >> grade;
+
+                    switch (action)
+                    {
+                    case 1:
+                        searchStudent(id)->grades.setPrelim(grade);
+                        break;
+                    case 2:
+                        searchStudent(id)->grades.setMidterm(grade);
+                        break;
+                    case 3:
+                        searchStudent(id)->grades.setFinals(grade);
+                        break;
+                    
+                    default:
+                        break;
+                    }
+
+                    cout << "---------------------------------------";
+                    cout << endl;
+                    displayStudent(id, false, true);
+                    cout << "SUCCESSFULLY EDITED THE STUDENT'S GRADE";
+                    cout << endl;
+                    cout << "---------------------------------------";
+                    cout << endl;
+                    editingInfo = true;
+                    break;
+                case 2:
+                    cout << "1 : FIRST NAME | 2: LAST NAME | 3 : MIDDLE INITIAL";
+                    cout << endl;
+                    cout << "CHOOSE ACTION: ";
+                    cin >> action;
+
+                    switch (action)
+                    {
+                    case 1:
+                        cout << "ENTER STUDENT FIRST NAME: ";
+                        cin.ignore();
+                        getline(cin, firstName);
+                        searchStudent(id)->firstName = firstName;
+                        cout << "---------------------------------------";
+                        cout << endl;
+                        displayStudent(id, false, true);
+                        cout << "SUCCESSFULLY EDITED THE STUDENT'S FIRST NAME";
+                        cout << endl;
+                        break;
+                    case 2:
+                        cout << "ENTER STUDENT LAST NAME: ";
+                        cin.ignore();
+                        getline(cin, lastName);
+                        searchStudent(id)->lastName = lastName;
+                        cout << "---------------------------------------";
+                        cout << endl;
+                        displayStudent(id, false, true);
+                        cout << "SUCCESSFULLY EDITED THE STUDENT'S LAST NAME";
+                        cout << endl;
+                        break;
+                    case 3:
+                        do
+                        {
+                            cout << "ENTER STUDENT MIDDLE INITIAL (ENTER _ FOR N/A): ";
+                            cin >> middleInitial;
+                        } while (middleInitial != "_" && middleInitial.length() > 1);
+
+                        searchStudent(id)->middleInitial = middleInitial;
+                        cout << "---------------------------------------";
+                        cout << endl;
+                        displayStudent(id, false, true);
+                        cout << "SUCCESSFULLY EDITED THE STUDENT'S MIDDLE INITIAL";
+                        cout << endl;
+                        break;
+                    
+                    default:
+                        break;
+                    }
+
+                    cout << "---------------------------------------";
+                    cout << endl;
+                    editingInfo = true;
+                    break;
+                case 3:
+                    do
+                    {
+                        cout << "ENTER STUDENT AGE: ";
+                        cin >> age;
+                        searchStudent(id)->age = age;
+                        cout << "---------------------------------------";
+                        cout << endl;
+                    }
+                    while (age <= 0);
+
+                    displayStudent(id, false, true);
+                    cout << "SUCCESSFULLY EDITED THE STUDENT'S AGE";
+                    cout << endl;
+                    cout << "---------------------------------------";
+                    cout << endl;
+                    editingInfo = true;
+                    break;
+                case 4:
+                    do
+                    {
+                        cout << "ENTER STUDENT SEX (M/F): ";
+                        cin >> sex;
+                        searchStudent(id)->sex = sex;
+                        cout << "---------------------------------------";
+                        cout << endl;
+                    }
+                    while (sex != 'M' && sex != 'F');
+
+                    displayStudent(id, false, true); 
+                    cout << "SUCCESSFULLY EDITED THE STUDENT'S SEX";
+                    cout << endl;
+                    cout << "---------------------------------------";
+                    cout << endl;
+                    editingInfo = true;
+                    break;
+                case 5:
+                    editingInfo = false;
+                    menu();
+                    break;
+                
+                default:
+                cout << "PLEASE ENTER A VALID INPUT";
+                cout << endl;
+                cout << "---------------------------------------";
+                cout << endl;
+                menu();
+                    break;
+                }
+            } while (editingInfo);
+        }
 
         break;
     case 3:
