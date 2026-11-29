@@ -309,7 +309,7 @@ void menu()
                 switch (action)
                 {
                 case 1:
-                    cout << "ENTER FIRST NAME: ";
+                    cout << "ENTER STUDENT FIRST NAME: ";
                     cin.ignore();
                     getline(cin, firstName);
                     searchStudent(id)->firstName = firstName;
@@ -320,7 +320,7 @@ void menu()
                     cout << endl;
                     break;
                 case 2:
-                    cout << "ENTER LAST NAME: ";
+                    cout << "ENTER STUDENT LAST NAME: ";
                     cin.ignore();
                     getline(cin, lastName);
                     searchStudent(id)->lastName = lastName;
@@ -331,8 +331,12 @@ void menu()
                     cout << endl;
                     break;
                 case 3:
-                    cout << "MIDDLE INITIAL (ENTER _ FOR N/A): ";
-                    cin >> middleInitial;
+                    do
+                    {
+                        cout << "ENTER STUDENT MIDDLE INITIAL (ENTER _ FOR N/A): ";
+                        cin >> middleInitial;
+                    } while (middleInitial != "_" && middleInitial.length() > 1);
+
                     searchStudent(id)->middleInitial = middleInitial;
                     cout << "---------------------------------------";
                     cout << endl;
@@ -352,7 +356,7 @@ void menu()
             case 3:
                 do
                 {
-                    cout << "ENTER AGE: ";
+                    cout << "ENTER STUDENT AGE: ";
                     cin >> age;
                     searchStudent(id)->age = age;
                     cout << "---------------------------------------";
@@ -370,7 +374,7 @@ void menu()
             case 4:
                 do
                 {
-                    cout << "ENTER SEX: ";
+                    cout << "ENTER STUDENT SEX (M/F): ";
                     cin >> sex;
                     searchStudent(id)->sex = sex;
                     cout << "---------------------------------------";
@@ -391,6 +395,11 @@ void menu()
                 break;
             
             default:
+            cout << "PLEASE ENTER A VALID INPUT";
+            cout << endl;
+            cout << "---------------------------------------";
+            cout << endl;
+            menu();
                 break;
             }
         } while (editingInfo);
@@ -404,8 +413,12 @@ void menu()
         getline(cin, firstName);
         cout << "LAST NAME: ";
         getline(cin, lastName);
-        cout << "MIDDLE INITIAL (ENTER _ FOR N/A): ";
-        cin >> middleInitial;
+
+        do
+        {
+            cout << "MIDDLE INITIAL (ENTER _ FOR N/A): ";
+            cin >> middleInitial;
+        } while (middleInitial != "_" && middleInitial.length() > 1);
 
         do
         {
@@ -416,13 +429,23 @@ void menu()
 
         do
         {
-            cout << "ENTER STUDENT SEX: ";
+            cout << "ENTER STUDENT SEX (M/F): ";
             cin >> sex;
         }
         while (sex != 'M' && sex != 'F');
 
         addStudent(firstName, lastName, middleInitial, age, sex);
         cout << "SUCCESFULLY ADDED THE STUDENT";
+        cout << endl;
+        cout << studentTally;
+        cout << " | ";
+        cout << firstName << " ";
+        if (middleInitial != "_") cout << middleInitial << ". ";
+        cout << lastName;
+        cout << " | ";
+        cout << age;
+        cout << " | ";
+        cout << sex;
         cout << endl;
         cout << "---------------------------------------";
         cout << endl;
@@ -442,6 +465,11 @@ void menu()
         break;
     
     default:
+        cout << "PLEASE ENTER A VALID INPUT";
+        cout << endl;
+        cout << "---------------------------------------";
+        cout << endl;
+        menu();
         break;
     }
 }
