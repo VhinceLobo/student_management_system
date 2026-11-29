@@ -6,11 +6,11 @@ struct Student;
 struct Grade;
 
 double roundToTenths(double number);
-Student searchStudent(int id);
+Student* searchStudent(int id);
 int searchStudentIndex(int id);
 void addStudent(std::string firstName, std::string lastName, char middleInitial, int age, char sex);
 void deleteStudent(int id);
-void displayStudent(int id, bool individual = false);
+void displayStudent(int id, bool index = false, bool individual = false);
 void displayAllStudents();
 void preLoadStudents();
 void menu();
@@ -52,8 +52,7 @@ struct Student
 };
 
 std::vector<Student> students;
-int totalNumberOfStudents = 0;
-int idTally = 0;
+int studentTally = 0;
 
 int main()
 {
@@ -61,32 +60,24 @@ int main()
     menu();
 }
 
-Student searchStudent(int id)
+Student* searchStudent(int id)
 {
-    int index;
-    for (int i = 0; i < totalNumberOfStudents; i++)
+    for (int i = 0; i < students.size(); i++)
     {
-        if (students.at(i).id == id)
-        {
-            index = i;
-            break;
-        }
+        if (students.at(i).id == id) return &students.at(i);
     }
-    return students.at(index);
+    
+    return nullptr;
 }
 
 int searchStudentIndex(int id)
 {
-    int index;
-    for (int i = 0; i < totalNumberOfStudents; i++)
+    for (int i = 0; i < students.size(); i++)
     {
-        if (students.at(i).id == id)
-        {
-            index = i;
-            break;
-        }
+        if (students.at(i).id == id) return i;
     }
-    return index;
+
+    return -1;
 }
 
 double roundToTenths(double number)
@@ -96,9 +87,8 @@ double roundToTenths(double number)
 
 void addStudent(std::string firstName, std::string lastName, char middleInitial, int age, char sex)
 {
-    students.push_back({idTally, firstName, lastName, middleInitial, age, sex});
-    idTally++;
-    totalNumberOfStudents++;
+    students.push_back({studentTally, firstName, lastName, middleInitial, age, sex});
+    studentTally++;
 }
 
 void deleteStudent(int id)
@@ -106,18 +96,28 @@ void deleteStudent(int id)
     students.erase(students.begin() + searchStudentIndex(id));
 }
 
-void displayStudent(int id, bool individual)
+void displayStudent(int id, bool index, bool individual)
 {
-    Student student = searchStudent(id);
-    double semestralGrade = student.grades.semestral();
+    Student* student;
 
-    std::cout << student.id;
+    if (index)
+    {
+        student = &students.at(id);
+    }
+    else
+    {
+        student = searchStudent(id);
+    }
+
+    double semestralGrade = student->grades.semestral();
+
+    std::cout << student->id;
     std::cout << " | ";
-    std::cout << student.firstName << " " << student.middleInitial << " " << student.lastName;
+    std::cout << student->firstName << " " << student->middleInitial << " " << student->lastName;
     std::cout << " | ";
-    std::cout << student.age;
+    std::cout << student->age;
     std::cout << " | ";
-    std::cout << student.sex;
+    std::cout << student->sex;
     std::cout << " | ";
 
     if (!individual)
@@ -133,11 +133,11 @@ void displayStudent(int id, bool individual)
         std::cout << std::endl;
         std::cout << "---------------------------------------";
         std::cout << std::endl;
-        std::cout << "PRELIM GRADE: " << student.grades.prelim;
+        std::cout << "PRELIM GRADE: " << student->grades.prelim;
         std::cout << std::endl;
-        std::cout << "MIDTERM GRADE: " << student.grades.midterm;
+        std::cout << "MIDTERM GRADE: " << student->grades.midterm;
         std::cout << std::endl;
-        std::cout << "FINALS GRADE: " << student.grades.finals;
+        std::cout << "FINALS GRADE: " << student->grades.finals;
         std::cout << std::endl;
         std::cout << "SEMESTRAL GRADE: " << semestralGrade;
         std::cout << " : ";
@@ -151,9 +151,9 @@ void displayStudent(int id, bool individual)
 
 void displayAllStudents()
 {
-    for (int i = 0; i < totalNumberOfStudents; i++)
+    for (int i = 0; i < students.size(); i++)
     {
-        displayStudent(i);
+        displayStudent(i, true);
     }
 }
 
@@ -224,7 +224,7 @@ void menu()
     char middleInitial;
     int age;
     char sex;
-    bool editingGrades = false;
+    bool editingInfo = false;
 
     std::cout << "STUDENT INFORMATION SYSTEM";
     std::cout << std::endl;
@@ -254,7 +254,7 @@ void menu()
 
         do
         {
-            std::cout << "1 : EDIT GRADES | 2: GO BACK TO MENU";
+            std::cout << "1 : EDIT GRADES | 2 : EDIT NAME | 3 : EDIT AGE | 4 : EDIT SEX | 5: GO BACK TO MENU";
             std::cout << std::endl;
             std::cout << "CHOOSE ACTION: ";
             std::cin >> action;
@@ -274,37 +274,110 @@ void menu()
                 switch (action)
                 {
                 case 1:
-                    searchStudent(id).grades.setPrelim(grade);
+                    searchStudent(id)->grades.setPrelim(grade);
                     break;
                 case 2:
-                    searchStudent(id).grades.setMidterm(grade);
+                    searchStudent(id)->grades.setMidterm(grade);
                     break;
                 case 3:
-                    searchStudent(id).grades.setFinals(grade);
+                    searchStudent(id)->grades.setFinals(grade);
                     break;
                 
                 default:
                     break;
                 }
 
-                std::cout << std::endl;
-                std::cout << "---------------------------------------";
-                displayStudent(id, true);
-                std::cout << "SUCCESSFULLY EDITED THE GRADE";
-                std::cout << std::endl;
                 std::cout << "---------------------------------------";
                 std::cout << std::endl;
-                editingGrades = true;
+                displayStudent(id, false, true);
+                std::cout << "SUCCESSFULLY EDITED THE STUDENT'S GRADE";
+                std::cout << std::endl;
+                std::cout << "---------------------------------------";
+                std::cout << std::endl;
+                editingInfo = true;
                 break;
             case 2:
-                editingGrades = false;
+                std::cout << "1 : FIRST NAME | 2: LAST NAME | 3 : MIDDLE INITIAL";
+                std::cout << std::endl;
+                std::cout << "CHOOSE ACTION: ";
+                std::cin >> action;
+
+                switch (action)
+                {
+                case 1:
+                    std::cout << "ENTER FIRST NAME: ";
+                    std::cin >> firstName;
+                    searchStudent(id)->firstName = firstName;
+                    std::cout << "---------------------------------------";
+                    std::cout << std::endl;
+                    displayStudent(id, false, true);
+                    std::cout << "SUCCESSFULLY EDITED THE STUDENT'S FIRST NAME";
+                    std::cout << std::endl;
+                    break;
+                case 2:
+                    std::cout << "ENTER LAST NAME: ";
+                    std::cin >> firstName;
+                    searchStudent(id)->lastName = lastName;
+                    std::cout << "---------------------------------------";
+                    std::cout << std::endl;
+                    displayStudent(id, false, true);
+                    std::cout << "SUCCESSFULLY EDITED THE STUDENT'S LAST NAME";
+                    std::cout << std::endl;
+                    break;
+                case 3:
+                    std::cout << "ENTER MIDDLE INITIAL: ";
+                    std::cin >> firstName;
+                    searchStudent(id)->middleInitial = middleInitial;
+                    std::cout << "---------------------------------------";
+                    std::cout << std::endl;
+                    displayStudent(id, false, true);
+                    std::cout << "SUCCESSFULLY EDITED THE STUDENT'S MIDDLE INITIAL";
+                    std::cout << std::endl;
+                    break;
+                
+                default:
+                    break;
+                }
+
+                std::cout << "---------------------------------------";
+                std::cout << std::endl;
+                editingInfo = true;
+                break;
+            case 3:
+                std::cout << "ENTER AGE: ";
+                std::cin >> age;
+                searchStudent(id)->age = age;
+                std::cout << "---------------------------------------";
+                std::cout << std::endl;
+                displayStudent(id, false, true);
+                std::cout << "SUCCESSFULLY EDITED THE STUDENT'S AGE";
+                std::cout << std::endl;
+                std::cout << "---------------------------------------";
+                std::cout << std::endl;
+                editingInfo = true;
+                break;
+            case 4:
+                std::cout << "ENTER SEX: ";
+                std::cin >> sex;
+                searchStudent(id)->sex = sex;
+                std::cout << "---------------------------------------";
+                std::cout << std::endl;
+                displayStudent(id, false, true); 
+                std::cout << "SUCCESSFULLY EDITED THE STUDENT'S SEX";
+                std::cout << std::endl;
+                std::cout << "---------------------------------------";
+                std::cout << std::endl;
+                editingInfo = true;
+                break;
+            case 5:
+                editingInfo = false;
                 menu();
                 break;
             
             default:
                 break;
             }
-        } while (editingGrades);
+        } while (editingInfo);
         break;
     case 3:
         std::cout << "ENTER STUDENT NAME";
