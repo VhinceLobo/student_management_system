@@ -106,14 +106,6 @@ void deleteStudent(int id)
     else students.erase(students.begin() + searchStudentIndex(id));
 }
 
-void displayAllStudents()
-{
-    for (int i = 0; i < students.size(); i++)
-    {
-        displayStudent(i, true);
-    }
-}
-
 void displayStudent(int id, bool index, bool individual)
 {
     Student* student;
@@ -169,6 +161,15 @@ void displayStudent(int id, bool index, bool individual)
     cout << endl;
 }
 
+void displayAllStudents()
+{
+    for (int i = 0; i < students.size(); i++)
+    {
+        displayStudent(i, true);
+    }
+}
+
+
 void preLoadStudents()
 {
     addStudent("Vhince Ember", "Lobo", "T", 18, 'M');
@@ -213,7 +214,7 @@ void preLoadStudents()
     students.at(6).grades.setMidterm(95);
     students.at(6).grades.setFinals(95);
 
-    addStudent("Achilles Rhoy", "Agustin", "B", 18, 'M');
+    addStudent("Achilles Rhoy", "Agustin", "A", 18, 'M');
 
     students.at(7).grades.setPrelim(74);
     students.at(7).grades.setMidterm(73);
@@ -224,6 +225,12 @@ void preLoadStudents()
     students.at(8).grades.setPrelim(79);
     students.at(8).grades.setMidterm(77);
     students.at(8).grades.setFinals(70);
+
+    addStudent("Nino", "Pallorina", "G", 18, 'M');
+
+    students.at(9).grades.setPrelim(95);
+    students.at(9).grades.setMidterm(96);
+    students.at(9).grades.setFinals(95);
 }
 
 void menu()
@@ -240,7 +247,7 @@ void menu()
 
     cout << "STUDENT INFORMATION SYSTEM";
     cout << endl;
-    cout << "1 : DISPLAY STUDENTS | 2 : SEARCH STUDENT | 3 : ADD STUDENT | 4 : DELETE STUDENT | 5 : EXIT";
+    cout << "1 : DISPLAY STUDENTS | 2 : SELECT STUDENT | 3 : ADD STUDENT | 4 : DELETE STUDENT | 5 : EXIT";
     cout << endl;
     cout << "CHOOSE ACTION: ";
     cin >> action;
@@ -256,6 +263,9 @@ void menu()
         menu();
         break;
     case 2:
+        displayAllStudents();
+        cout << "---------------------------------------";
+        cout << endl;
         cout << "ENTER STUDENT ID: ";
         cin >> id;
         if (searchStudentIndex(id) == -1)
@@ -270,7 +280,7 @@ void menu()
         {
             cout << "---------------------------------------";
             cout << endl;
-            displayStudent(id, true);
+            displayStudent(id, false, true);
             cout << "---------------------------------------";
             cout << endl;
 
@@ -471,6 +481,9 @@ void menu()
         menu();
         break;
     case 4:
+        displayAllStudents();
+        cout << "---------------------------------------";
+        cout << endl;
         cout << "ENTER STUDENT ID: ";
         cin >> id;
         deleteStudent(id);
