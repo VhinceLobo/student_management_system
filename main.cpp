@@ -157,6 +157,9 @@ void displayStudent(int id, bool index, bool individual)
         int totalNameLength = getTotalNameLength(searchStudentIndex(id));
 
         cout << student->id;
+
+        if (student->id < 10) cout << " ";
+
         cout << " | ";
         cout << student->firstName << " ";
         if (student->middleInitial != "_") cout << student->middleInitial << ". ";
@@ -169,27 +172,41 @@ void displayStudent(int id, bool index, bool individual)
 
         cout << " | ";
         cout << student->age;
-        cout << " | ";
+        cout << "  | ";
         cout << student->sex;
-        cout << " | ";
+        cout << "   | ";
         cout << semestralGrade;
-        cout << " : ";
+
+        if (static_cast<int>(semestralGrade * 10) % 10 == 0) cout << "  ";
+
+        cout << "            | ";
 
         if (semestralGrade < 75) cout << "FAIL";
         else cout << "PASS";
     }
     else
     {
+        cout << "ID | NAME";
+
+        for (int i = 0; i < getTotalNameLength(id) - 2; i++)
+        {
+            cout << " ";
+        }
+
+        cout << " | AGE | SEX";
+        cout << endl;
         cout << student->id;
+
+        if (student->id < 10) cout << " ";
+
         cout << " | ";
         cout << student->firstName << " ";
         if (student->middleInitial != "_") cout << student->middleInitial << ". ";
         cout << student->lastName;
         cout << " | ";
         cout << student->age;
-        cout << " | ";
+        cout << "  | ";
         cout << student->sex;
-        cout << " | ";
         cout << endl;
         cout << "---------------------------------------";
         cout << endl;
@@ -200,7 +217,7 @@ void displayStudent(int id, bool index, bool individual)
         cout << "FINALS GRADE: " << student->grades.finals;
         cout << endl;
         cout << "SEMESTRAL GRADE: " << semestralGrade;
-        cout << " : ";
+        cout << " | ";
 
         if (semestralGrade < 75) cout << "FAIL";
         else cout << "PASS";
@@ -213,12 +230,12 @@ void displayAllStudents()
 {
     cout << "ID | NAME";
 
-    for (int i = 0; i < getMaxNameLength() - 4; i++)
+    for (int i = 0; i < getMaxNameLength() - 2; i++)
     {
         cout << " ";
     }
 
-    cout << " | AGE | SEMESTRAL GRADE | REMARKS";
+    cout << " | AGE | SEX | SEMESTRAL GRADE | REMARKS";
     cout << endl;
 
     for (int i = 0; i < students.size(); i++)
