@@ -67,6 +67,11 @@ double roundToTenths(double number)
     return round(number * 10.f) / 10.f;
 }
 
+void clearConsole()
+{
+    cout << "\033[2J\033[1;1H";
+}
+
 Student* searchStudent(int id)
 {
     for (int i = 0; i < students.size(); i++)
@@ -106,6 +111,29 @@ void deleteStudent(int id)
     else students.erase(students.begin() + searchStudentIndex(id));
 }
 
+int getTotalNameLength(int index)
+{
+    int nameLength = 0;
+    nameLength += students.at(index).firstName.length();
+    nameLength += students.at(index).lastName.length(); 
+
+    if (students.at(index).middleInitial != "_") nameLength += students.at(index).middleInitial.length() + 1;
+
+    return index;
+}
+
+int getMaxNameLength()
+{
+    int maxNameLength = 0;
+
+    for (int i = 0; i < students.size(); i++)
+    {
+        if (getTotalNameLength(i) > maxNameLength) maxNameLength = getTotalNameLength(i);
+    }
+
+    return maxNameLength;
+}
+
 void displayStudent(int id, bool index, bool individual)
 {
     Student* student;
@@ -121,19 +149,27 @@ void displayStudent(int id, bool index, bool individual)
 
     double semestralGrade = student->grades.semestral();
 
-    cout << student->id;
-    cout << " | ";
-    cout << student->firstName << " ";
-    if (student->middleInitial != "_") cout << student->middleInitial << ". ";
-    cout << student->lastName;
-    cout << " | ";
-    cout << student->age;
-    cout << " | ";
-    cout << student->sex;
-    cout << " | ";
-
     if (!individual)
     {
+        int maxNameLength = getMaxNameLength();
+        int totalNameLength = getTotalNameLength(searchStudentIndex(id));
+
+        cout << student->id;
+        cout << " | ";
+        cout << student->firstName << " ";
+        if (student->middleInitial != "_") cout << student->middleInitial << ". ";
+        cout << student->lastName;
+
+        for (int i = 0; i < (maxNameLength - totalNameLength); i++)
+        {
+            cout << " ";
+        }
+
+        cout << " | ";
+        cout << student->age;
+        cout << " | ";
+        cout << student->sex;
+        cout << " | ";
         cout << semestralGrade;
         cout << " : ";
 
@@ -142,6 +178,16 @@ void displayStudent(int id, bool index, bool individual)
     }
     else
     {
+        cout << student->id;
+        cout << " | ";
+        cout << student->firstName << " ";
+        if (student->middleInitial != "_") cout << student->middleInitial << ". ";
+        cout << student->lastName;
+        cout << " | ";
+        cout << student->age;
+        cout << " | ";
+        cout << student->sex;
+        cout << " | ";
         cout << endl;
         cout << "---------------------------------------";
         cout << endl;
@@ -168,7 +214,6 @@ void displayAllStudents()
         displayStudent(i, true);
     }
 }
-
 
 void preLoadStudents()
 {
@@ -257,12 +302,14 @@ void menu()
     switch (action)
     {
     case 1:
+        clearConsole();
         displayAllStudents();
         cout << "---------------------------------------";
         cout << endl;
         menu();
         break;
     case 2:
+        clearConsole();
         displayAllStudents();
         cout << "---------------------------------------";
         cout << endl;
@@ -270,6 +317,7 @@ void menu()
         cin >> id;
         if (searchStudentIndex(id) == -1)
         {
+            clearConsole();
             cout << "STUDENT DOES NOT EXIST";
             cout << endl;
             cout << "---------------------------------------";
@@ -278,14 +326,12 @@ void menu()
         }
         else
         {
-            cout << "---------------------------------------";
-            cout << endl;
-            displayStudent(id, false, true);
-            cout << "---------------------------------------";
-            cout << endl;
-
             do
             {
+                clearConsole();
+                displayStudent(id, false, true);
+                cout << "---------------------------------------";
+                cout << endl;
                 cout << "1 : EDIT GRADES | 2 : EDIT NAME | 3 : EDIT AGE | 4 : EDIT SEX | 5: GO BACK TO MENU";
                 cout << endl;
                 cout << "CHOOSE ACTION: ";
@@ -419,6 +465,7 @@ void menu()
                     break;
                 case 5:
                     editingInfo = false;
+                    clearConsole();
                     menu();
                     break;
                 
@@ -435,6 +482,7 @@ void menu()
 
         break;
     case 3:
+        clearConsole();
         cout << "ENTER STUDENT NAME";
         cout << endl;
         cout << "FIRST NAME: ";
@@ -481,6 +529,7 @@ void menu()
         menu();
         break;
     case 4:
+        clearConsole();
         displayAllStudents();
         cout << "---------------------------------------";
         cout << endl;
@@ -497,6 +546,7 @@ void menu()
         break;
     
     default:
+        clearConsole();
         cout << "PLEASE ENTER A VALID INPUT";
         cout << endl;
         cout << "---------------------------------------";
