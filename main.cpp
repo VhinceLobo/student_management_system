@@ -16,6 +16,8 @@ void displayStudent(int id, bool index = false, bool individual = false);
 void displayAllStudents();
 void preLoadStudents();
 void menu();
+int getTotalNameLength(int index);
+int getMaxNameLength();
 
 struct Grade
 {
@@ -119,7 +121,7 @@ int getTotalNameLength(int index)
 
     if (students.at(index).middleInitial != "_") nameLength += students.at(index).middleInitial.length() + 1;
 
-    return index;
+    return nameLength;
 }
 
 int getMaxNameLength()
@@ -209,6 +211,16 @@ void displayStudent(int id, bool index, bool individual)
 
 void displayAllStudents()
 {
+    cout << "ID | NAME";
+
+    for (int i = 0; i < getMaxNameLength() - 4; i++)
+    {
+        cout << " ";
+    }
+
+    cout << " | AGE | SEMESTRAL GRADE | REMARKS";
+    cout << endl;
+
     for (int i = 0; i < students.size(); i++)
     {
         displayStudent(i, true);
