@@ -198,25 +198,25 @@ int getMaxNameLength()
 void displayStudent(int id, bool index, bool individual)
 {
     Student* student;
+    int maxNameLength = getMaxNameLength();
+    int totalNameLength;
 
     if (index)
     {
         student = &students.at(id);
+        totalNameLength = getTotalNameLength(id);
     }
     else
     {
         student = searchStudent(id);
+        totalNameLength = getTotalNameLength(searchStudentIndex(id));
     }
 
     double semestralGrade = student->grades.semestral();
 
     if (!individual)
     {
-        int maxNameLength = getMaxNameLength();
-        int totalNameLength = getTotalNameLength(searchStudentIndex(id));
-
         cout << student->id;
-
         if (student->id < 10)
             cout << " ";
         cout << " | ";
@@ -230,8 +230,12 @@ void displayStudent(int id, bool index, bool individual)
             cout << " ";
         }
 
+        if (student->middleInitial == "_")
+            cout << " ";
         cout << " | ";
         cout << student->age;
+        if (student->age < 10)
+            cout << " ";
         cout << "  | ";
         cout << student->sex;
         cout << "   | ";
@@ -253,7 +257,7 @@ void displayStudent(int id, bool index, bool individual)
     {
         cout << "ID | NAME";
 
-        for (int i = 0; i < getTotalNameLength(id) - 2; i++)
+        for (int i = 0; i < totalNameLength - 2; i++)
         {
             cout << " ";
         }
@@ -268,8 +272,12 @@ void displayStudent(int id, bool index, bool individual)
         if (student->middleInitial != "_")
             cout << student->middleInitial << ". ";
         cout << student->lastName;
+        if (student->middleInitial == "_")
+            cout << " ";
         cout << " | ";
         cout << student->age;
+        if (student->age < 10)
+            cout << " ";
         cout << "  | ";
         cout << student->sex;
         cout << endl;
@@ -311,7 +319,7 @@ void displayAllStudents()
 
 void preLoadStudents()
 {
-    addStudent("Vhince Ember", "Lobo", "T", 18, 'M');
+    addStudent("Vhince Ember", "Lobo", "T", 8, 'M');
 
     students.at(0).grades.setPrelim(97);
     students.at(0).grades.setMidterm(98);
