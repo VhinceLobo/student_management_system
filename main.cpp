@@ -19,6 +19,7 @@ void menu();
 int getTotalNameLength(int index);
 int getMaxNameLength();
 int getValidInput();
+double getValidGrade();
 void clearCurrentLine();
 
 struct Grade
@@ -105,12 +106,37 @@ int getValidInput()
     return input;
 }
 
+double getValidGrade()
+{
+    double input;
+    bool errorDisplayed = false;
+
+    while (!(cin >> input))
+    {
+        if (errorDisplayed)
+        {
+            clearCurrentLine();
+            clearCurrentLine();
+        }
+        
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "---------------------------------------";
+        cout << endl;
+        cout << "INVALID INPUT. PLEASE ENTER A NUMBER: ";
+        errorDisplayed = true;
+    }
+
+    return input;
+}
+
 
 Student* searchStudent(int id)
 {
     for (int i = 0; i < students.size(); i++)
     {
-        if (students.at(i).id == id) return &students.at(i);
+        if (students.at(i).id == id)
+            return &students.at(i);
     }
     
     return nullptr;
@@ -120,7 +146,8 @@ int searchStudentIndex(int id)
 {
     for (int i = 0; i < students.size(); i++)
     {
-        if (students.at(i).id == id) return i;
+        if (students.at(i).id == id)
+            return i;
     }
 
     return -1;
@@ -150,9 +177,8 @@ int getTotalNameLength(int index)
     int nameLength = 0;
     nameLength += students.at(index).firstName.length();
     nameLength += students.at(index).lastName.length(); 
-
-    if (students.at(index).middleInitial != "_") nameLength += students.at(index).middleInitial.length() + 1;
-
+    if (students.at(index).middleInitial != "_")
+        nameLength += students.at(index).middleInitial.length() + 1;
     return nameLength;
 }
 
@@ -162,7 +188,8 @@ int getMaxNameLength()
 
     for (int i = 0; i < students.size(); i++)
     {
-        if (getTotalNameLength(i) > maxNameLength) maxNameLength = getTotalNameLength(i);
+        if (getTotalNameLength(i) > maxNameLength)
+            maxNameLength = getTotalNameLength(i);
     }
 
     return maxNameLength;
@@ -190,11 +217,12 @@ void displayStudent(int id, bool index, bool individual)
 
         cout << student->id;
 
-        if (student->id < 10) cout << " ";
-
+        if (student->id < 10)
+            cout << " ";
         cout << " | ";
         cout << student->firstName << " ";
-        if (student->middleInitial != "_") cout << student->middleInitial << ". ";
+        if (student->middleInitial != "_")
+            cout << student->middleInitial << ". ";
         cout << student->lastName;
 
         for (int i = 0; i < (maxNameLength - totalNameLength); i++)
@@ -208,12 +236,11 @@ void displayStudent(int id, bool index, bool individual)
         cout << student->sex;
         cout << "   | ";
         cout << semestralGrade;
-
-        if (static_cast<int>(semestralGrade * 10) % 10 == 0) cout << "  ";
-
+        if (static_cast<int>(semestralGrade * 10) % 10 == 0)
+            cout << "  ";
         cout << "            | ";
-
-        if (semestralGrade < 75) cout << "FAIL";
+        if (semestralGrade < 75)
+            cout << "FAIL";
         else cout << "PASS";
     }
     else
@@ -228,12 +255,12 @@ void displayStudent(int id, bool index, bool individual)
         cout << " | AGE | SEX";
         cout << endl;
         cout << student->id;
-
-        if (student->id < 10) cout << " ";
-
+        if (student->id < 10)
+            cout << " ";
         cout << " | ";
         cout << student->firstName << " ";
-        if (student->middleInitial != "_") cout << student->middleInitial << ". ";
+        if (student->middleInitial != "_")
+            cout << student->middleInitial << ". ";
         cout << student->lastName;
         cout << " | ";
         cout << student->age;
@@ -250,8 +277,8 @@ void displayStudent(int id, bool index, bool individual)
         cout << endl;
         cout << "SEMESTRAL GRADE: " << semestralGrade;
         cout << " | ";
-
-        if (semestralGrade < 75) cout << "FAIL";
+        if (semestralGrade < 75)
+            cout << "FAIL";
         else cout << "PASS";
     }
 
@@ -352,6 +379,7 @@ void menu()
         int age;
         char sex = ' ';
         bool editingInfo = false;
+        bool invalidInput = false;
 
         cout << "STUDENT INFORMATION SYSTEM";
         cout << endl;
@@ -408,7 +436,7 @@ void menu()
                         cout << "CHOOSE ACTION: ";
                         action = getValidInput();
                         cout << "ENTER GRADE: ";
-                        grade = getValidInput();
+                        grade = getValidGrade();
 
                         switch (action)
                         {
@@ -423,8 +451,17 @@ void menu()
                             break;
                         
                         default:
+                            clearConsole();
+                            cout << "INVALID INPUT. OUT OF RANGE";
+                            cout << endl;
+                            cout << "---------------------------------------";
+                            cout << endl;
+                            invalidInput = true;
                             break;
                         }
+
+                        if (invalidInput)
+                            break;
 
                         cout << "---------------------------------------";
                         cout << endl;
@@ -481,6 +518,11 @@ void menu()
                             break;
                         
                         default:
+                            clearConsole();
+                            cout << "INVALID INPUT. OUT OF RANGE";
+                            cout << endl;
+                            cout << "---------------------------------------";
+                            cout << endl;
                             break;
                         }
 
@@ -530,6 +572,11 @@ void menu()
                         break;
                     
                     default:
+                        clearConsole();
+                        cout << "INVALID INPUT. OUT OF RANGE";
+                        cout << endl;
+                        cout << "---------------------------------------";
+                        cout << endl;   
                         break;
                     }
                 } while (editingInfo);
@@ -574,7 +621,8 @@ void menu()
             cout << studentTally;
             cout << " | ";
             cout << firstName << " ";
-            if (middleInitial != "_") cout << middleInitial << ". ";
+            if (middleInitial != "_")
+                cout << middleInitial << ". ";
             cout << lastName;
             cout << " | ";
             cout << age;
