@@ -18,6 +18,8 @@ void preLoadStudents();
 void menu();
 int getTotalNameLength(int index);
 int getMaxNameLength();
+int getValidInput();
+void clearCurrentLine();
 
 struct Grade
 {
@@ -73,6 +75,36 @@ void clearConsole()
 {
     cout << "\033[2J\033[1;1H";
 }
+
+void clearCurrentLine()
+{
+    cout << "\033[2K\033[1A";
+}
+
+int getValidInput()
+{
+    int input;
+    bool errorDisplayed = false;
+
+    while (!(cin >> input))
+    {
+        if (errorDisplayed)
+        {
+            clearCurrentLine();
+            clearCurrentLine();
+        }
+        
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "---------------------------------------";
+        cout << endl;
+        cout << "INVALID INPUT. PLEASE ENTER A NUMBER: ";
+        errorDisplayed = true;
+    }
+
+    return input;
+}
+
 
 Student* searchStudent(int id)
 {
@@ -309,278 +341,273 @@ void preLoadStudents()
 
 void menu()
 {
-    int action;
-    int id;
-    double grade;
-    string firstName;
-    string lastName;
-    string middleInitial;
-    int age;
-    char sex = ' ';
-    bool editingInfo = false;
-
-    cout << "STUDENT INFORMATION SYSTEM";
-    cout << endl;
-    cout << "1 : DISPLAY STUDENTS | 2 : SELECT STUDENT | 3 : ADD STUDENT | 4 : DELETE STUDENT | 5 : EXIT";
-    cout << endl;
-    cout << "CHOOSE ACTION: ";
-    cin >> action;
-    cout << "---------------------------------------";
-    cout << endl;
-
-    switch (action)
+    while (true)
     {
-    case 1:
-        clearConsole();
-        displayAllStudents();
+        int action;
+        int id;
+        double grade;
+        string firstName;
+        string lastName;
+        string middleInitial;
+        int age;
+        char sex = ' ';
+        bool editingInfo = false;
+
+        cout << "STUDENT INFORMATION SYSTEM";
+        cout << endl;
+        cout << "1 : DISPLAY STUDENTS | 2 : SELECT STUDENT | 3 : ADD STUDENT | 4 : DELETE STUDENT | 5 : EXIT";
+        cout << endl;
+        cout << "CHOOSE ACTION: ";
+        action = getValidInput();
         cout << "---------------------------------------";
         cout << endl;
-        menu();
-        break;
-    case 2:
-        clearConsole();
-        displayAllStudents();
-        cout << "---------------------------------------";
-        cout << endl;
-        cout << "ENTER STUDENT ID: ";
-        cin >> id;
-        if (searchStudentIndex(id) == -1)
+
+        switch (action)
         {
+        case 1:
             clearConsole();
-            cout << "STUDENT DOES NOT EXIST";
-            cout << endl;
+            displayAllStudents();
             cout << "---------------------------------------";
             cout << endl;
-            menu();
-        }
-        else
-        {
-            do
+            break;
+        case 2:
+            clearConsole();
+            displayAllStudents();
+            cout << "---------------------------------------";
+            cout << endl;
+            cout << "ENTER STUDENT ID: ";
+            id = getValidInput();
+            if (searchStudentIndex(id) == -1)
             {
                 clearConsole();
-                displayStudent(id, false, true);
+                cout << "STUDENT DOES NOT EXIST";
+                cout << endl;
                 cout << "---------------------------------------";
                 cout << endl;
-                cout << "1 : EDIT GRADES | 2 : EDIT NAME | 3 : EDIT AGE | 4 : EDIT SEX | 5: GO BACK TO MENU";
-                cout << endl;
-                cout << "CHOOSE ACTION: ";
-                cin >> action;
-                cout << "---------------------------------------";
-                cout << endl;
-
-                switch (action)
+            }
+            else
+            {
+                do
                 {
-                case 1:
-                    cout << "1 : PRELIM | 2: MIDTERM | 3 : FINALS";
-                    cout << endl;
-                    cout << "CHOOSE ACTION: ";
-                    cin >> action;
-                    cout << "ENTER GRADE: ";
-                    cin >> grade;
-
-                    switch (action)
-                    {
-                    case 1:
-                        searchStudent(id)->grades.setPrelim(grade);
-                        break;
-                    case 2:
-                        searchStudent(id)->grades.setMidterm(grade);
-                        break;
-                    case 3:
-                        searchStudent(id)->grades.setFinals(grade);
-                        break;
-                    
-                    default:
-                        break;
-                    }
-
-                    cout << "---------------------------------------";
-                    cout << endl;
+                    clearConsole();
                     displayStudent(id, false, true);
-                    cout << "SUCCESSFULLY EDITED THE STUDENT'S GRADE";
-                    cout << endl;
                     cout << "---------------------------------------";
                     cout << endl;
-                    editingInfo = true;
-                    break;
-                case 2:
-                    cout << "1 : FIRST NAME | 2: LAST NAME | 3 : MIDDLE INITIAL";
+                    cout << "1 : EDIT GRADES | 2 : EDIT NAME | 3 : EDIT AGE | 4 : EDIT SEX | 5: GO BACK TO MENU";
                     cout << endl;
                     cout << "CHOOSE ACTION: ";
-                    cin >> action;
+                    action = getValidInput();
+                    cout << "---------------------------------------";
+                    cout << endl;
 
                     switch (action)
                     {
                     case 1:
-                        cout << "ENTER STUDENT FIRST NAME: ";
-                        cin.ignore();
-                        getline(cin, firstName);
-                        searchStudent(id)->firstName = firstName;
+                        cout << "1 : PRELIM | 2: MIDTERM | 3 : FINALS";
+                        cout << endl;
+                        cout << "CHOOSE ACTION: ";
+                        action = getValidInput();
+                        cout << "ENTER GRADE: ";
+                        grade = getValidInput();
+
+                        switch (action)
+                        {
+                        case 1:
+                            searchStudent(id)->grades.setPrelim(grade);
+                            break;
+                        case 2:
+                            searchStudent(id)->grades.setMidterm(grade);
+                            break;
+                        case 3:
+                            searchStudent(id)->grades.setFinals(grade);
+                            break;
+                        
+                        default:
+                            break;
+                        }
+
                         cout << "---------------------------------------";
                         cout << endl;
                         displayStudent(id, false, true);
-                        cout << "SUCCESSFULLY EDITED THE STUDENT'S FIRST NAME";
+                        cout << "SUCCESSFULLY EDITED THE STUDENT'S GRADE";
                         cout << endl;
+                        cout << "---------------------------------------";
+                        cout << endl;
+                        editingInfo = true;
                         break;
                     case 2:
-                        cout << "ENTER STUDENT LAST NAME: ";
-                        cin.ignore();
-                        getline(cin, lastName);
-                        searchStudent(id)->lastName = lastName;
+                        cout << "1 : FIRST NAME | 2: LAST NAME | 3 : MIDDLE INITIAL";
+                        cout << endl;
+                        cout << "CHOOSE ACTION: ";
+                        action = getValidInput();
+
+                        switch (action)
+                        {
+                        case 1:
+                            cout << "ENTER STUDENT FIRST NAME: ";
+                            cin.ignore();
+                            getline(cin, firstName);
+                            searchStudent(id)->firstName = firstName;
+                            cout << "---------------------------------------";
+                            cout << endl;
+                            displayStudent(id, false, true);
+                            cout << "SUCCESSFULLY EDITED THE STUDENT'S FIRST NAME";
+                            cout << endl;
+                            break;
+                        case 2:
+                            cout << "ENTER STUDENT LAST NAME: ";
+                            cin.ignore();
+                            getline(cin, lastName);
+                            searchStudent(id)->lastName = lastName;
+                            cout << "---------------------------------------";
+                            cout << endl;
+                            displayStudent(id, false, true);
+                            cout << "SUCCESSFULLY EDITED THE STUDENT'S LAST NAME";
+                            cout << endl;
+                            break;
+                        case 3:
+                            do
+                            {
+                                cout << "ENTER STUDENT MIDDLE INITIAL (ENTER _ FOR N/A): ";
+                                cin >> middleInitial;
+                            } while (middleInitial != "_" && middleInitial.length() > 1);
+
+                            searchStudent(id)->middleInitial = middleInitial;
+                            cout << "---------------------------------------";
+                            cout << endl;
+                            displayStudent(id, false, true);
+                            cout << "SUCCESSFULLY EDITED THE STUDENT'S MIDDLE INITIAL";
+                            cout << endl;
+                            break;
+                        
+                        default:
+                            break;
+                        }
+
                         cout << "---------------------------------------";
                         cout << endl;
-                        displayStudent(id, false, true);
-                        cout << "SUCCESSFULLY EDITED THE STUDENT'S LAST NAME";
-                        cout << endl;
+                        editingInfo = true;
                         break;
                     case 3:
                         do
                         {
-                            cout << "ENTER STUDENT MIDDLE INITIAL (ENTER _ FOR N/A): ";
-                            cin >> middleInitial;
-                        } while (middleInitial != "_" && middleInitial.length() > 1);
+                            cout << "ENTER STUDENT AGE: ";
+                            age = getValidInput();
+                            searchStudent(id)->age = age;
+                            cout << "---------------------------------------";
+                            cout << endl;
+                        }
+                        while (age <= 0);
 
-                        searchStudent(id)->middleInitial = middleInitial;
+                        displayStudent(id, false, true);
+                        cout << "SUCCESSFULLY EDITED THE STUDENT'S AGE";
+                        cout << endl;
                         cout << "---------------------------------------";
                         cout << endl;
-                        displayStudent(id, false, true);
-                        cout << "SUCCESSFULLY EDITED THE STUDENT'S MIDDLE INITIAL";
+                        editingInfo = true;
+                        break;
+                    case 4:
+                        do
+                        {
+                            cout << "ENTER STUDENT SEX (M/F): ";
+                            cin >> sex;
+                            searchStudent(id)->sex = sex;
+                            cout << "---------------------------------------";
+                            cout << endl;
+                        }
+                        while (sex != 'M' && sex != 'F');
+
+                        displayStudent(id, false, true); 
+                        cout << "SUCCESSFULLY EDITED THE STUDENT'S SEX";
                         cout << endl;
+                        cout << "---------------------------------------";
+                        cout << endl;
+                        editingInfo = true;
+                        break;
+                    case 5:
+                        editingInfo = false;
+                        clearConsole();
                         break;
                     
                     default:
                         break;
                     }
+                } while (editingInfo);
+            }
 
-                    cout << "---------------------------------------";
-                    cout << endl;
-                    editingInfo = true;
-                    break;
-                case 3:
-                    do
-                    {
-                        cout << "ENTER STUDENT AGE: ";
-                        cin >> age;
-                        searchStudent(id)->age = age;
-                        cout << "---------------------------------------";
-                        cout << endl;
-                    }
-                    while (age <= 0);
+            break;
+        case 3:
+            clearConsole();
+            cout << "ENTER STUDENT NAME";
+            cout << endl;
+            cout << "FIRST NAME: ";
+            cin.ignore();
+            getline(cin, firstName);
+            cout << "LAST NAME: ";
+            getline(cin, lastName);
 
-                    displayStudent(id, false, true);
-                    cout << "SUCCESSFULLY EDITED THE STUDENT'S AGE";
-                    cout << endl;
-                    cout << "---------------------------------------";
-                    cout << endl;
-                    editingInfo = true;
-                    break;
-                case 4:
-                    do
-                    {
-                        cout << "ENTER STUDENT SEX (M/F): ";
-                        cin >> sex;
-                        searchStudent(id)->sex = sex;
-                        cout << "---------------------------------------";
-                        cout << endl;
-                    }
-                    while (sex != 'M' && sex != 'F');
+            do
+            {
+                cout << "MIDDLE INITIAL (ENTER _ FOR N/A): ";
+                cin >> middleInitial;
+            } while (middleInitial != "_" && middleInitial.length() > 1);
 
-                    displayStudent(id, false, true); 
-                    cout << "SUCCESSFULLY EDITED THE STUDENT'S SEX";
-                    cout << endl;
-                    cout << "---------------------------------------";
-                    cout << endl;
-                    editingInfo = true;
-                    break;
-                case 5:
-                    editingInfo = false;
-                    clearConsole();
-                    menu();
-                    break;
-                
-                default:
-                cout << "PLEASE ENTER A VALID INPUT";
-                cout << endl;
-                cout << "---------------------------------------";
-                cout << endl;
-                menu();
-                    break;
-                }
-            } while (editingInfo);
+            do
+            {
+                cout << "ENTER STUDENT AGE: ";
+                age = getValidInput();
+            }
+            while (age <= 0);
+
+            do
+            {
+                cout << "ENTER STUDENT SEX (M/F): ";
+                cin >> sex;
+            }
+            while (sex != 'M' && sex != 'F');
+
+            addStudent(firstName, lastName, middleInitial, age, sex);
+            cout << "---------------------------------------";
+            cout << endl;
+            cout << "SUCCESFULLY ADDED THE STUDENT";
+            cout << endl;
+            cout << studentTally;
+            cout << " | ";
+            cout << firstName << " ";
+            if (middleInitial != "_") cout << middleInitial << ". ";
+            cout << lastName;
+            cout << " | ";
+            cout << age;
+            cout << " | ";
+            cout << sex;
+            cout << endl;
+            cout << "---------------------------------------";
+            cout << endl;
+            break;
+        case 4:
+            clearConsole();
+            displayAllStudents();
+            cout << "---------------------------------------";
+            cout << endl;
+            cout << "ENTER STUDENT ID: ";
+            id = getValidInput();
+            deleteStudent(id);
+            cout << "SUCCESSFULLY DELETED THE STUDENT";
+            cout << endl;
+            cout << "---------------------------------------";
+            cout << endl;
+            break;
+        case 5:
+            return;
+            break;
+        
+        default:
+            clearConsole();
+            cout << "INVALID INPUT. OUT OF RANGE";
+            cout << endl;
+            cout << "---------------------------------------";
+            cout << endl;
+            break;
         }
-
-        break;
-    case 3:
-        clearConsole();
-        cout << "ENTER STUDENT NAME";
-        cout << endl;
-        cout << "FIRST NAME: ";
-        cin.ignore();
-        getline(cin, firstName);
-        cout << "LAST NAME: ";
-        getline(cin, lastName);
-
-        do
-        {
-            cout << "MIDDLE INITIAL (ENTER _ FOR N/A): ";
-            cin >> middleInitial;
-        } while (middleInitial != "_" && middleInitial.length() > 1);
-
-        do
-        {
-            cout << "ENTER STUDENT AGE: ";
-            cin >> age;
-        }
-        while (age <= 0);
-
-        do
-        {
-            cout << "ENTER STUDENT SEX (M/F): ";
-            cin >> sex;
-        }
-        while (sex != 'M' && sex != 'F');
-
-        addStudent(firstName, lastName, middleInitial, age, sex);
-        cout << "SUCCESFULLY ADDED THE STUDENT";
-        cout << endl;
-        cout << studentTally;
-        cout << " | ";
-        cout << firstName << " ";
-        if (middleInitial != "_") cout << middleInitial << ". ";
-        cout << lastName;
-        cout << " | ";
-        cout << age;
-        cout << " | ";
-        cout << sex;
-        cout << endl;
-        cout << "---------------------------------------";
-        cout << endl;
-        menu();
-        break;
-    case 4:
-        clearConsole();
-        displayAllStudents();
-        cout << "---------------------------------------";
-        cout << endl;
-        cout << "ENTER STUDENT ID: ";
-        cin >> id;
-        deleteStudent(id);
-        cout << "SUCCESSFULLY DELETED THE STUDENT";
-        cout << endl;
-        cout << "---------------------------------------";
-        cout << endl;
-        menu();
-        break;
-    case 5:
-        break;
-    
-    default:
-        clearConsole();
-        cout << "PLEASE ENTER A VALID INPUT";
-        cout << endl;
-        cout << "---------------------------------------";
-        cout << endl;
-        menu();
-        break;
     }
 }
