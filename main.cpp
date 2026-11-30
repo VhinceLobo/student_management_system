@@ -237,7 +237,13 @@ void displayStudent(int id, bool index, bool individual)
         cout << "   | ";
         cout << semestralGrade;
         if (static_cast<int>(semestralGrade * 10) % 10 == 0)
+        {
             cout << "  ";
+            if (semestralGrade < 10)
+                cout << " ";
+        }
+        else if (semestralGrade < 10)
+            cout << " ";
         cout << "            | ";
         if (semestralGrade < 75)
             cout << "FAIL";
