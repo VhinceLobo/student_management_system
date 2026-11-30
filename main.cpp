@@ -21,6 +21,7 @@ int getMaxNameLength();
 int getValidInput();
 double getValidGrade();
 void clearCurrentLine();
+void filterPassedAndFailedStudents();
 
 struct Grade
 {
@@ -250,8 +251,8 @@ void displayStudent(int id, bool index, bool individual)
             cout << " ";
         cout << "            | ";
         if (semestralGrade < 75)
-            cout << "FAIL";
-        else cout << "PASS";
+            cout << "FAILED";
+        else cout << "PASSED";
     }
     else
     {
@@ -292,8 +293,8 @@ void displayStudent(int id, bool index, bool individual)
         cout << "SEMESTRAL GRADE: " << semestralGrade;
         cout << " | ";
         if (semestralGrade < 75)
-            cout << "FAIL";
-        else cout << "PASS";
+            cout << "FAILED";
+        else cout << "PASSED";
     }
 
     cout << endl;
@@ -314,6 +315,36 @@ void displayAllStudents()
     for (int i = 0; i < students.size(); i++)
     {
         displayStudent(i, true);
+    }
+}
+
+void filterPassedAndFailedStudents()
+{
+    cout << "ID | NAME";
+
+    for (int i = 0; i < getMaxNameLength() - 2; i++)
+    {
+        cout << " ";
+    }
+
+    cout << " | AGE | SEX | SEMESTRAL GRADE | REMARKS";
+    cout << endl;
+
+    for (int i = 0; i < students.size(); i++)
+    {
+        if (students.at(i).grades.semestral() >= 75)
+            displayStudent(i, true);
+        else continue;
+    }
+
+    cout << "---------------------------------------";
+    cout << endl;
+
+    for (int i = 0; i < students.size(); i++)
+    {
+        if (students.at(i).grades.semestral() < 75)
+            displayStudent(i, true);
+        else continue;
     }
 }
 
@@ -411,6 +442,32 @@ void menu()
             displayAllStudents();
             cout << "---------------------------------------";
             cout << endl;
+            cout << "1 : FILTER PASSED AND FAILED | 2 : GO BACK TO MENU";
+            cout << endl;
+            cout << "CHOOSE ACTION: ";
+            action = getValidInput();
+
+            switch (action)
+            {
+            case 1:
+                clearConsole();
+                filterPassedAndFailedStudents();
+                cout << "---------------------------------------";
+                cout << endl;
+                break;
+            case 2:
+                clearConsole();
+                break;
+            
+            default:
+                clearConsole();
+                cout << "INVALID INPUT. OUT OF RANGE";
+                cout << endl;
+                cout << "---------------------------------------";
+                cout << endl;
+                break;
+            }
+
             break;
         case 2:
             clearConsole();
